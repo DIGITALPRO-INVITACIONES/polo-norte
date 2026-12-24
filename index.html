@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Correo mágico del Polo Norte</title>
+<meta name="claude:search" content="Mensaje navideño animado: un sobre rojo con sello dorado llega del Polo Norte, se abre con un toque y un trineo cruza la luna mientras suena un mensaje de voz con subtítulos. Termina con un pergamino de la lista de niños buenos. Noche nevada con cascabeles y cajita musical.">
+<meta name="theme-color" content="#0a1633">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0a1633;--deep:#050b1d;--gold:#e9c46a;--gold2:#f6e3a1;--red:#b3122e;--red2:#7d0b20;--snow:#fdfaf3;--ink:#2b1b0e}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#16285a 0%,var(--night) 45%,var(--deep) 100%);color:var(--snow);font:17px/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:4px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom));z-index:2;transition:opacity 1.2s ease}
+.hide{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- Cielo: luna y estrellas -->
+<style>
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.moon{position:absolute;top:9vh;right:12vw;width:min(34vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffbe8 0%,#f6e9c0 55%,#e2cf93 100%);box-shadow:0 0 60px 18px rgba(246,227,161,.28),0 0 140px 50px rgba(246,227,161,.12)}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 62% 64%,rgba(190,165,100,.35) 0 9%,transparent 10%),radial-gradient(circle at 34% 58%,rgba(190,165,100,.25) 0 6%,transparent 7%),radial-gradient(circle at 55% 30%,rgba(190,165,100,.2) 0 5%,transparent 6%)}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+.hills{position:absolute;left:0;right:0;bottom:0;height:22vh}
+</style>
+<div class="sky" aria-hidden="true">
+  <div class="moon"></div>
+  <div id="stars"></div>
+  <svg class="hills" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 60 Q60 30 120 55 T240 50 T400 45 V100 H0Z" fill="#dfe8f5" opacity=".18"/><path d="M0 75 Q80 50 170 72 T330 66 T400 70 V100 H0Z" fill="#eef3fb" opacity=".9"/><g fill="#0d2a22" opacity=".85"><path d="M40 78 l8-22 8 22z M50 80 l6-16 6 16z"/><path d="M330 72 l9-26 9 26z M345 74 l6-17 6 17z"/></g></svg>
+</div>
+
+<!-- ESCENA 1: el sobre -->
+<style>
+.title{font-family:"Great Vibes",cursive;font-size:clamp(34px,10vw,52px);line-height:1.05;color:var(--gold2);text-align:center;text-shadow:0 2px 18px rgba(233,196,106,.35)}
+.sub{font-size:15px;letter-spacing:.02em;color:#cdd6ee;margin:6px 0 26px;text-align:center}
+.env{position:relative;width:min(82vw,330px);aspect-ratio:1.45;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
+.env .body{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#c8193a,var(--red) 50%,var(--red2));overflow:hidden}
+.env .body::before,.env .body::after{content:"";position:absolute;bottom:0;width:60%;height:70%;background:linear-gradient(#a0102a,#8b0d24)}
+.env .body::before{left:0;clip-path:polygon(0 0,100% 100%,0 100%)}
+.env .body::after{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(#d21f41,#a8112c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1s cubic-bezier(.6,0,.3,1);z-index:2}
+.env.open .flap{transform:rotateX(180deg)}
+.env .to{position:absolute;left:0;right:0;bottom:12%;text-align:center;z-index:1;font-family:"Great Vibes",cursive;font-size:clamp(26px,8vw,36px);color:var(--gold2)}
+.seal{position:absolute;left:50%;top:62%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;z-index:3;background:radial-gradient(circle at 35% 30%,#ffe9a6,var(--gold) 45%,#a8802c);box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;font-family:"Great Vibes",cursive;font-size:30px;color:#6b4a12;transition:transform .7s ease,opacity .7s ease}
+.env.open .seal{transform:scale(1.8) rotate(25deg);opacity:0}
+.tap{margin-top:34px;padding:16px 30px;min-height:54px;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2706;font-weight:600;font-size:18px;box-shadow:0 0 0 0 rgba(233,196,106,.6);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(233,196,106,0)}100%{box-shadow:0 0 0 0 rgba(233,196,106,0)}}
+.burst{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:9;background:var(--gold2);box-shadow:0 0 10px var(--gold);animation:fly 1.3s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+</style>
+<section class="scene" id="s1">
+  <p class="title">Correo Mágico<br>del Polo Norte</p>
+  <p class="sub">Entrega especial · 25 de diciembre de 2026</p>
+  <div class="env" id="env">
+    <div class="body"></div>
+    <div class="flap"></div>
+    <div class="seal" aria-hidden="true">PN</div>
+    <p class="to">Para: <span id="toName"></span></p>
+  </div>
+  <button class="tap" id="tap">Toca para ver la magia</button>
+</section>
+
+<!-- ESCENA 2: trineo + voz con subtítulos -->
+<style>
+.sleigh{position:fixed;top:14vh;left:0;width:min(70vw,360px);z-index:3;transform:translateX(-110%);pointer-events:none;filter:drop-shadow(0 0 6px rgba(246,227,161,.5))}
+.sleigh.go{animation:ride 7s ease-in-out forwards}
+@keyframes ride{0%{transform:translate(-110%,12vh) rotate(-6deg)}50%{transform:translate(40vw,-2vh) rotate(-3deg)}100%{transform:translate(110vw,-8vh) rotate(-8deg)}}
+.trail{position:fixed;width:4px;height:4px;border-radius:50%;background:var(--gold2);pointer-events:none;z-index:2;animation:fade 1.6s ease-out forwards}
+@keyframes fade{to{opacity:0;transform:translateY(14px) scale(.3)}}
+#s2{justify-content:flex-end;padding-bottom:calc(14vh + env(safe-area-inset-bottom))}
+.who{font-family:"Great Vibes",cursive;font-size:clamp(30px,9vw,44px);color:var(--gold2);margin-bottom:10px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.cap{width:min(92vw,560px);min-height:9.5em;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px 20px;border-radius:18px;background:rgba(6,12,32,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(233,196,106,.28);font-size:clamp(20px,5.4vw,26px);line-height:1.35;font-weight:500}
+.cap span{transition:opacity .5s ease,transform .5s ease}
+.cap span.out{opacity:0;transform:translateY(6px)}
+.bar{width:min(92vw,560px);height:3px;margin-top:14px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.ctl{margin-top:14px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(233,196,106,.45);color:var(--gold2);font-size:16px}
+</style>
+<svg class="sleigh" id="sleigh" viewBox="0 0 360 110" aria-hidden="true">
+  <g fill="#f6e3a1">
+    <!-- renos -->
+    <g id="deer"><path d="M8 52c6-4 16-5 24-3l10-10 3 2-7 10c8 1 14 4 18 9l-4 2c-3-3-7-5-12-6l-2 10 6 12-4 1-6-11-8 0-5 12-4-1 5-13c-6-2-11-6-14-12z"/><path d="M33 39l-4-10m4 10l4-9m-4 9-6-4" stroke="#f6e3a1" stroke-width="2" fill="none"/></g>
+    <use href="#deer" x="62" y="-2"/><use href="#deer" x="124" y="-4"/>
+    <!-- riendas -->
+    <path d="M60 58 C120 50 180 50 236 60" stroke="#f6e3a1" stroke-width="1.5" fill="none"/>
+    <!-- trineo -->
+    <path d="M232 52h70c10 0 16 6 16 16v6h-82c-6 0-10-4-10-10z"/>
+    <path d="M226 86h104c8 0 12-4 14-10l4 2c-3 9-9 13-18 13H226z"/>
+    <path d="M240 74v12m30-12v12m30-12v12" stroke="#f6e3a1" stroke-width="3"/>
+    <!-- Papá Noel -->
+    <circle cx="282" cy="34" r="9"/><path d="M270 52c0-10 6-16 12-16s14 6 14 16z"/><path d="M276 28l10-14 8 18z"/><circle cx="296" cy="32" r="3"/>
+    <!-- saco -->
+    <path d="M300 52c-2-12 4-22 14-22s14 12 10 22z"/>
+  </g>
+</svg>
+<section class="scene hide" id="s2" aria-live="polite">
+  <p class="who" id="who"></p>
+  <div class="cap"><span id="cap"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <button class="ctl" id="pause">Pausar</button>
+</section>
+
+<!-- ESCENA 3: pergamino -->
+<style>
+#s3{overflow-y:auto;justify-content:center}
+.scroll-p{position:relative;width:min(90vw,440px);padding:34px 28px 30px;color:var(--ink);text-align:center;background:radial-gradient(120% 90% at 50% 40%,#fbf1d6 0%,#f1deb0 70%,#e2c78b 100%);border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(150,100,30,.35);transform:scaleY(.05);transform-origin:top;transition:transform 1.2s cubic-bezier(.5,0,.2,1)}
+.scroll-p::before,.scroll-p::after{content:"";position:absolute;left:-10px;right:-10px;height:22px;border-radius:12px;background:linear-gradient(#c9a462,#8a6327 60%,#6b4a19)}
+.scroll-p::before{top:-12px}.scroll-p::after{bottom:-12px}
+#s3.show .scroll-p{transform:none}
+.p-head{font-family:"Great Vibes",cursive;font-size:clamp(30px,8.5vw,40px);line-height:1.05;color:var(--red2)}
+.p-sub{font-size:14px;color:#6b5030;margin:6px 0 18px}
+.p-row{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0;border-top:1px dashed #b8955a;border-bottom:1px dashed #b8955a}
+.p-name{font-family:"Great Vibes",cursive;font-size:clamp(30px,8.5vw,40px);line-height:1.1;color:#3a240c}
+.check{width:44px;height:44px;flex:none}
+.check path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset .8s ease 1.6s}
+#s3.show .check path{stroke-dashoffset:0}
+.p-why{font-style:italic;font-size:19px;margin:16px 0 18px;color:#4a3118}
+.p-sign{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:4px;flex-wrap:wrap}
+.sig{flex:1 1 180px;max-width:260px;text-align:center}
+.sig svg{display:block;width:100%;height:auto;overflow:visible}
+.sig text{font-family:"Great Vibes",cursive;font-size:58px;fill:url(#inkG)}
+.sig .rev{transform:scaleX(0);transform-box:fill-box;transform-origin:left;transition:transform 2.4s cubic-bezier(.45,.05,.3,1) 2.4s}
+#s3.show .sig .rev{transform:none}
+.sig .fl{fill:none;stroke:url(#inkG);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:520;stroke-dashoffset:520;transition:stroke-dashoffset 1.6s ease 4.6s}
+#s3.show .sig .fl{stroke-dashoffset:0}
+.sig small{display:block;font-size:13px;color:#6b5030;margin-top:-4px}
+.wax{position:absolute;right:16px;bottom:56px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0364f,var(--red) 55%,var(--red2));display:grid;place-items:center;color:#f6d3d9;font-family:"Great Vibes",cursive;font-size:24px;box-shadow:0 3px 8px rgba(0,0,0,.35);transform:rotate(-14deg)}
+.again{margin-top:30px;min-height:48px;padding:12px 26px;border-radius:999px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2706;font-weight:600}
+.place{margin-top:12px;font-size:14px;color:#cdd6ee}
+</style>
+<section class="scene hide" id="s3">
+  <div class="scroll-p">
+    <p class="p-head" id="pHead"></p>
+    <p class="p-sub" id="pSub"></p>
+    <div class="p-row"><span class="p-name" id="pName"></span><svg class="check" viewBox="0 0 50 50" aria-hidden="true"><path d="M10 27l10 10 21-24"/></svg></div>
+    <p class="p-why" id="pWhy"></p>
+    <div class="p-sign" id="pSign"></div>
+    <div class="wax" aria-hidden="true">PN</div>
+  </div>
+  <button class="again" id="again">Escuchar de nuevo</button>
+  <p class="place">Polo Norte · 25 de diciembre de 2026</p>
+</section>
+
+<audio id="voice" preload="auto" playsinline></audio>
+
+<script>
+{
+const PEOPLE={
+  pily:{to:"Pily",who:"Para Pily",audio:"audios/pily.mp3",head:"Lista Oficial de Niños Buenos",sub:"Taller de Papá Noel · Navidad 2026",name:"María del Pilar · Pily",why:"Por curar a todos con el corazón. Amada siempre.",sign:[["Papá Noel","Polo Norte"]],
+  text:"¡Jo, jo, jo! Hola, Pily. Sí, María del Pilar… te hablo a ti. Esta noche quise guardar un momento solo para ti, porque te he estado observando todo el año. Te he visto trabajar sin descanso. Te he visto cuidar de Juanchinchín y de tu esposo con un amor que no se cansa nunca. Y te he visto con tus pacientes… Llegan con dolor en el cuerpo, pero tú sanas mucho más que eso: les devuelves la calma, la seguridad, las ganas. Todos salen de tus manos un poquito más enteros. Tú curas a todos, Pily… y esta Navidad te quiero pedir algo: déjate curar tú también. Déjate cuidar, déjate abrazar, déjate querer. Yo lo veo todo… y veo lo valiosa que eres. Y te voy a contar un secreto. Uno de mis duendes tuvo la fortuna más grande de su vida: encontrarte. Encontrar a una mujer increíble, hermosa, con un corazón inmenso. Ese duende te ama demasiado, Pily. Me dijo que cada día a tu lado es su mejor regalo, que admira cómo luchas, cómo amas, cómo nunca te rindes… y que daría lo que fuera para que, aunque sea por un momento, pudieras verte con sus ojos. Porque si te vieras como él te ve, verías a la mujer más hermosa del mundo… por dentro y por fuera. Nunca lo olvides, Pily. Eres amada. Eres valiosa. Eres un regalo. ¡Feliz Navidad! ¡Jo, jo, jo!"},
+  jefex:{to:"Jefex",who:"Para Sandra",audio:"audios/jefex.mp3",head:"Lista Oficial de Niños Buenos",sub:"Taller de Papá Noel · Navidad 2026",name:"Sandra · Jefex",why:"Por su magia de mamá: nunca faltó nada, nunca faltó amor.",sign:[["Papá Noel","Polo Norte"]],
+  text:"¡Jo, jo, jo! Hola, Sandra… o como te dicen tus hijos: Jefex. Esta noche tengo algo muy especial que decirte. Llevo muchos años visitando tu casa… y siempre me encontré con lo mismo: una mamá que, cuando se quedó sola, sacó adelante a sus cuatro hijos con una fuerza que pocas veces he visto. Yo lo vi todo, Sandra. Vi las veces que pusiste a tus hijos antes que a ti. Las veces que tú no comiste para que ellos comieran. Las veces que no estabas bien… y aun así sonreías para que ellos lo estuvieran. Y tienes una magia que ni yo tengo: en tu casa nunca faltó nada. Ni siquiera en Navidad. Y sobre todo… nunca faltó amor. Nunca faltó cariño. Y te quiero dar las gracias por algo más. Hace un tiempo, uno de tus hijos vino a trabajar conmigo, como duende en mi taller. Y te cuento un secreto: es un gran duende. Trabajador, noble, de buen corazón. Y yo sé de dónde viene eso, Jefex… viene de ti. De tus valores, de tu educación, de tu ejemplo. Tus hijos están donde están gracias a ti. Pero esta Navidad te quiero pedir algo: ya cuidaste a todos, ya cumpliste… ahora es tu turno. Es hora de que vivas tu vida, de que hagas lo que te gusta y de que, por fin, te pongas tú primero. Te lo has ganado, Sandra. ¡Feliz Navidad! ¡Jo, jo, jo!"},
+  yeyo:{to:"Yeyo",who:"Para Yeyo",audio:"audios/yeyo.mp3",head:"Lista Oficial de Niños Buenos",sub:"Taller de Papá Noel · Navidad 2026",name:"Marcelo · Yeyo",why:"Por su chispa, que nunca se apaga.",sign:[["Papá Noel","Polo Norte"]],
+  text:"¡Jo, jo, jo! ¡Hola, Marcelo! O mejor dicho… ¡Yeyo! Tú y yo nos entendemos muy bien, ¿sabes por qué? Porque los dos amamos la Navidad. Te he visto, Yeyo. Tienes un alma alegre, feliz… y esa chispa tuya ilumina cualquier lugar donde estás. Prométeme algo: nunca dejes que nadie te la apague. Eres creativo como pocos. Tienes ideas que ni mis duendes del taller se imaginan… y siempre las usas para seguir creciendo. Eso es un don, Yeyo. Cuídalo. Y eres un gran hermano. Siempre estás ahí, uniendo a la familia, haciendo que todos estén juntos. Te cuento un secreto: hace un tiempo, uno de mis duendes trabajó conmigo en el taller. Y en las noches largas, mientras armábamos juguetes, me hablaba de ti. Me decía que eras su mejor amigo, su confidente, su compañero de vida… y me contaba cómo se morían de risa juntos en esas noches. Se le iluminaba la cara cada vez que hablaba de ti. Y antes de irme, te dejo un consejo de Papá Noel: en mi trineo solo viaja lo que nos hace felices. Lo que pesa, lo dejamos en el camino… porque así se vuela más alto. Tú tienes todo para volar muy alto, Yeyo. ¡Feliz Navidad, hermano de mi duende! ¡Jo, jo, jo!"},
+  neno:{to:"Neno",who:"Para Neno",audio:"audios/neno.mp3",head:"Lista Oficial de Niños Buenos",sub:"Taller de Papá Noel · Navidad 2026",name:"Andrea · Neno",why:"Por su fuerza imparable y su luz propia.",sign:[["Papá Noel","Polo Norte"]],
+  text:"¡Jo, jo, jo! Hola, Andrea… o como te dice tu familia: ¡Neno! Te he estado observando, Neno, y tengo que decirte algo: pocas veces he visto a alguien con tu fuerza. Te vi en tu recuperación de cadera. Vi cada paso, cada día difícil, cada vez que te levantaste cuando otros se habrían rendido. Y te lo digo de verdad: en todos mis años nunca vi a alguien superarse así. Eres trabajadora, constante, perseverante… no te rindes fácil. Y tienes un don que admiro mucho: encuentras oportunidades donde nadie más las ve. ¡Ah! Y me acabo de enterar de algo que me alegró muchísimo: estás trabajando con uno de mis duendes. Te cuento algo: van a lograr cosas grandes. Porque se complementan perfecto: uno es la lógica y la otra, el motor. Como el mapa y el trineo: uno sabe a dónde ir y el otro te lleva. Como la estrella y el árbol: una guía y el otro sostiene. Como las luces y la corriente: juntas iluminan todo. Así que sigue luchando, Neno. Sigue trabajando. Pero nunca dejes de lado tu corazón, tu lado humano. Sigue conociéndote, sigue mirando hacia adentro… porque ese camino te va a llevar a brillar con luz propia, como la estrella más alta del árbol. ¡Feliz Navidad, Neno! ¡Jo, jo, jo!"},
+  juanchinchin:{to:"Juanchinchín",who:"Para Juanchinchín",audio:"audios/juanchinchin.mp3",head:"Certificado Oficial de Niño Bueno",sub:"Otorgado por el Taller de Papá Noel · Navidad 2026",name:"Joaquín · Juanchinchín",why:"Por su luz, su bondad y su fútbol de campeón.",sign:[["Papá Noel","Polo Norte"],["Duende Papá","Taller de juguetes"]],
+  text:"¡Jo, jo, jo! ¡Jo, jo, jo! ¿Quién es? ¿Quién es?… ¡Es Joaquín!… ¡Juanchinchín de los chinchines! Hola, campeón. Soy yo, Papá Noel, y te estoy hablando desde el Polo Norte. Los renos están aquí a mi lado, descansando después de un viaje larguísimo… ¡porque esta noche pasamos por tu casa! ¿Sabes, Juanchinchín? Todo el año te estuve mirando desde mi gran libro mágico. Y vi a un niño increíble: feliz, noble, que siempre piensa en los demás. Vi cómo tu luz llena de alegría todos los lugares donde llegas. Esa luz es muy especial, Juanchinchín… nunca, nunca la pierdas. Y ahora te voy a contar un secreto… ¿Sabías que tu papá fue uno de mis duendes? ¡Sí! Trabajó conmigo aquí, en mi taller. Una vez quiso probar todas las pelotas de fútbol antes de envolverlas… ¡y pateó una tan fuerte que salió volando por la chimenea y Rodolfo tuvo que ir a buscarla! Y otra noche se enredó tanto con las luces del árbol que parecía un arbolito de Navidad caminando. ¡Jo, jo, jo! Los renos se reían muchísimo. Tu papá era un gran duende. Y ahora tiene la misión más importante de todas: cuidarte a ti. Él siempre va a estar a tu lado para guiarte, aconsejarte y apoyarte. Y yo también te cuido desde aquí. Ah, y me contaron que estás jugando fútbol con mucha fuerza y muchas ganas. Tus papás te aman muchísimo y están muy, muy orgullosos de ti. Sigue así, Juanchinchín… ¡porque un día vas a ser el mejor jugador del mundo! Ahora sé un buen niño, disfruta tus regalos… y nunca dejes de creer en la magia. ¡Feliz Navidad, Juanchinchín! ¡Jo, jo, jo!"}
+};
+
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search).get("para");
+const key=(location.hash.slice(1)||q||"pily").toLowerCase();
+const P=PEOPLE[key]||PEOPLE.pily;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+$("toName").textContent=P.to;
+$("who").textContent=P.who;
+$("pHead").textContent=P.head;$("pSub").textContent=P.sub;$("pName").textContent=P.name;$("pWhy").textContent=P.why;
+/* firma manuscrita: el nombre se "escribe" de izquierda a derecha y luego el trazo final con estrellita */
+$("pSign").innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="inkG" x1="0" x2="1"><stop offset="0" stop-color="#5a1408"/><stop offset=".5" stop-color="#8b1a10"/><stop offset="1" stop-color="#3b0f06"/></linearGradient></defs></svg>`+
+P.sign.map(([n,r],i)=>`<div class="sig"><svg viewBox="0 0 300 110" aria-label="Firma: ${n}"><defs><clipPath id="cp${i}"><rect class="rev" x="0" y="0" width="300" height="110" style="transition-delay:${2.4+i*1.2}s"/></clipPath></defs><g clip-path="url(#cp${i})"><text x="150" y="66" text-anchor="middle">${n}</text></g><path class="fl" style="transition-delay:${4.6+i*1.2}s" d="M38 84 C90 70 150 98 210 80 S268 62 262 76 C256 90 214 96 196 88 M228 60 l3 7 7 1 -6 4 2 7 -6-4 -6 4 2-7 -6-4 7-1z"/></svg><small>${r}</small></div>`).join("");
+
+/* frases para subtítulos: cortar en oraciones y agrupar las cortas */
+const phrases=[];
+P.text.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+  const last=phrases[phrases.length-1];
+  if(last&&(last.length<38||s.length<22)&&last.length+s.length<120)phrases[phrases.length-1]=last+" "+s;else phrases.push(s);
+});
+const weights=phrases.map(s=>s.length+18);
+const total=weights.reduce((a,b)=>a+b,0);
+const starts=[];weights.reduce((acc,w,i)=>(starts[i]=acc/total,acc+w),0);
+
+/* estrellas */
+$("stars").innerHTML=Array.from({length:70},()=>`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*62}%;animation-delay:${(Math.random()*3).toFixed(2)}s;opacity:${(.4+Math.random()*.6).toFixed(2)}"></i>`).join("");
+
+/* nieve */
+const cv=$("snow"),cx=cv.getContext("2d");let W,H,flakes=[];
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;}
+size();addEventListener("resize",size);
+for(let i=0;i<110;i++)flakes.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.4,s:.0006+Math.random()*.0016,d:Math.random()*6});
+function snow(t){cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.85)";
+  for(const f of flakes){f.y+=f.s;if(f.y>1.02){f.y=-.02;f.x=Math.random();}
+    const x=(f.x+Math.sin(t/1800+f.d)*.012)*W;cx.beginPath();cx.arc(x,f.y*H,f.r*devicePixelRatio,0,7);cx.fill();}
+  if(!reduced)requestAnimationFrame(snow);}
+requestAnimationFrame(snow);
+
+/* ---------- AUDIO SINTETIZADO: cascabeles + cajita musical ---------- */
+let ac,master,musicGain,musicOn=false,musicTimer=null;
+function initAudio(){
+  if(ac)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  ac=new AC();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+  musicGain=ac.createGain();musicGain.gain.value=.16;musicGain.connect(master);
+}
+function ping(t,f,vol){
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.22);g.connect(master);
+  [1,1.48,2.03,2.71].forEach((m,i)=>{const o=ac.createOscillator();o.type="sine";o.frequency.value=f*m*(1+(Math.random()-.5)*.01);const og=ac.createGain();og.gain.value=[.5,.3,.18,.1][i];o.connect(og);og.connect(g);o.start(t);o.stop(t+.25);});
+}
+function shake(t,n,vol){
+  for(let i=0;i<n;i++)ping(t+Math.random()*.16,2300+Math.random()*1900,vol*(.5+Math.random()*.5));
+  /* susurro metálico */
+  const len=.18,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const s=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain();hp.type="highpass";hp.frequency.value=6000;g.gain.value=vol*.25;
+  s.buffer=buf;s.connect(hp);hp.connect(g);g.connect(master);s.start(t);
+}
+function jingle(beats,vol=.12,gap=.32){if(!ac)return;const t=ac.currentTime+.02;for(let b=0;b<beats;b++)shake(t+b*gap,b%2?5:9,vol);}
+/* Noche de paz (dominio público) en cajita musical */
+const N={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5};
+const MEL=[["G4",1.5],["A4",.5],["G4",1],["E4",3],["G4",1.5],["A4",.5],["G4",1],["E4",3],["D5",2],["D5",1],["B4",3],["C5",2],["C5",1],["G4",3],["A4",2],["A4",1],["C5",1.5],["B4",.5],["A4",1],["G4",1.5],["A4",.5],["G4",1],["E4",3],["A4",2],["A4",1],["C5",1.5],["B4",.5],["A4",1],["G4",1.5],["A4",.5],["G4",1],["E4",3],["D5",2],["D5",1],["F5",1.5],["D5",.5],["B4",1],["C5",3],["E5",3],["C5",1],["G4",1],["E4",1],["G4",1.5],["F4",.5],["D4",1],["C4",6]];
+function box(t,f,dur){
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(1.2,dur));g.connect(musicGain);
+  [[1,.7],[2,.2],[3.01,.08]].forEach(([m,v])=>{const o=ac.createOscillator();o.type="sine";o.frequency.value=f*m*2;const og=ac.createGain();og.gain.value=v;o.connect(og);og.connect(g);o.start(t);o.stop(t+Math.max(1.3,dur+.1));});
+}
+function playMusic(){
+  if(!ac||musicOn)return;musicOn=true;const beat=.5;
+  const run=()=>{if(!musicOn)return;let t=ac.currentTime+.05,len=0;
+    MEL.forEach(([n,d])=>{box(t,N[n],d*beat);t+=d*beat;len+=d*beat;});
+    musicTimer=setTimeout(run,(len+1.5)*1000);};
+  run();
+}
+function musicVol(v,secs=1.2){if(musicGain)musicGain.gain.setTargetAtTime(v,ac.currentTime,secs/3);}
+
+/* ---------- SECUENCIA ---------- */
+const voice=$("voice");voice.src=P.audio;
+let hasAudio=true,fakeDur=P.text.length/13.5,fakeStart=0,fakePaused=0,paused=false,raf=null,idx=-1,ended=false,bellTimer=null;
+voice.addEventListener("error",()=>{hasAudio=false;});
+
+function sparkles(el,n=26){
+  if(reduced)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.62;
+  for(let i=0;i<n;i++){const s=document.createElement("i");s.className="burst";const a=Math.random()*6.28,d=60+Math.random()*140;
+    s.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${i%3?"#f6e3a1":"#fff"}`;document.body.append(s);setTimeout(()=>s.remove(),1400);}
+}
+function trail(){
+  const sl=$("sleigh");let n=0;const iv=setInterval(()=>{const r=sl.getBoundingClientRect();
+    for(let k=0;k<3;k++){const p=document.createElement("i");p.className="trail";p.style.left=(r.left+r.width*.72+Math.random()*20)+"px";p.style.top=(r.top+r.height*.8+Math.random()*10)+"px";document.body.append(p);setTimeout(()=>p.remove(),1600);}
+    if(++n>80)clearInterval(iv);},80);
+}
+function show(id){["s1","s2","s3"].forEach(s=>$(s).classList.toggle("hide",s!==id));}
+
+function elapsedFrac(){
+  if(hasAudio&&voice.duration)return voice.currentTime/voice.duration;
+  return Math.min(1,((paused?fakePaused:performance.now())-fakeStart)/1000/fakeDur);
+}
+function tick(){
+  const f=elapsedFrac();$("bar").style.width=(f*100).toFixed(2)+"%";
+  let i=0;while(i+1<starts.length&&f>=starts[i+1])i++;
+  if(i!==idx){idx=i;const c=$("cap");c.classList.add("out");setTimeout(()=>{c.textContent=phrases[i];c.classList.remove("out");},reduced?0:260);}
+  if(!hasAudio&&f>=1&&!ended)finish();
+  if(!ended)raf=requestAnimationFrame(tick);
+}
+function startVoice(){
+  idx=-1;ended=false;musicVol(.05);
+  const go=()=>{fakeStart=performance.now();tick();};
+  if(hasAudio){voice.currentTime=0;voice.play().then(go).catch(()=>{hasAudio=false;go();});}else go();
+  clearInterval(bellTimer);bellTimer=setInterval(()=>{if(!paused)jingle(2,.035,.28);},14000);
+}
+function finish(){
+  ended=true;cancelAnimationFrame(raf);clearInterval(bellTimer);$("bar").style.width="100%";
+  musicVol(.18,2);jingle(6,.11);
+  setTimeout(()=>{show("s3");requestAnimationFrame(()=>$("s3").classList.add("show"));setTimeout(()=>jingle(3,.09),1700);},900);
+}
+voice.addEventListener("ended",finish);
+
+$("tap").addEventListener("click",()=>{
+  initAudio();if(ac&&ac.state==="suspended")ac.resume();
+  /* desbloquear el audio del celular con el mismo toque */
+  if(hasAudio){voice.play().then(()=>{voice.pause();voice.currentTime=0;}).catch(()=>{});}
+  $("tap").disabled=true;$("tap").style.visibility="hidden";
+  jingle(4,.14);
+  $("env").classList.add("open");sparkles($("env"));
+  setTimeout(playMusic,600);
+  setTimeout(()=>{show("s2");$("sleigh").classList.add("go");trail();jingle(10,.1,.3);},1500);
+  setTimeout(startVoice,reduced?1700:6200);
+});
+$("pause").addEventListener("click",()=>{
+  if(!paused){paused=true;fakePaused=performance.now();if(hasAudio)voice.pause();musicVol(0,.5);$("pause").textContent="Continuar";}
+  else{paused=false;fakeStart+=performance.now()-fakePaused;if(hasAudio)voice.play().catch(()=>{});musicVol(.05);$("pause").textContent="Pausar";}
+});
+$("again").addEventListener("click",()=>{
+  $("s3").classList.remove("show");show("s2");paused=false;$("pause").textContent="Pausar";jingle(4,.1);setTimeout(startVoice,900);
+});
+}
+</script>
+</body>
+</html>
